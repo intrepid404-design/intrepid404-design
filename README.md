@@ -14,6 +14,19 @@
 
 ---
 
+### 404 hand signals
+
+<p align="center">
+  <img src="hand-signals/404_lets_go.png" width="96" alt=":404_lets_go:" title=":404_lets_go:">
+  <img src="hand-signals/404_love.png" width="96" alt=":404_love:" title=":404_love:">
+  <img src="hand-signals/404_nope.png" width="96" alt=":404_nope:" title=":404_nope:">
+  <img src="hand-signals/404_scheming.png" width="96" alt=":404_scheming:" title=":404_scheming:">
+  <img src="hand-signals/404_shrug.png" width="96" alt=":404_shrug:" title=":404_shrug:">
+  <img src="hand-signals/404_thinking.png" width="96" alt=":404_thinking:" title=":404_thinking:">
+  <img src="hand-signals/404_wave.png" width="96" alt=":404_wave:" title=":404_wave:">
+  <img src="hand-signals/404_wave_404.png" width="96" alt=":404_wave_404:" title=":404_wave_404:">
+</p>
+
 ### Meet Shades, my pet
 
 <p align="center">
@@ -57,6 +70,13 @@
   <img src="stickers/jump_plain.png" width="96" alt="Jump">
   <img src="stickers/sit_plain.png" width="96" alt="Sit">
 </p>
+</details>
+
+<details>
+<summary><b>Hand signals sheet and collage</b> (click to open)</summary>
+<br>
+<img src="art/404-hand-signals-sheet.jpg" alt="404 hand signals emote sheet">
+<img src="art/shades-collage.jpg" alt="Shades collage">
 </details>
 
 <details>
