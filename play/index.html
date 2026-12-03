@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shades pet lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful street-arcade, but tidy like a shipped product
+   IDEA: an arcade cabinet for the hacks.in.3d pet: one stage, four cartridges
+   PICTURE: the live canvas stage with the character, filling the first screen
+   COLOUR and TYPE: green-black night street, terminal green #5cff8a, warm rim orange #ffb347; Bungee + Inter
+   LAYOUT: modest title row, tab row, big stage, controls under it; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#eef3ec,#07110c);--panel:light-dark(#ffffff,#0e1d15);--ink:light-dark(#0c1a12,#e9f5ec);--mute:light-dark(#4d6156,#9db3a5);--line:light-dark(#cfdcd2,#1f3529);--g:#5cff8a;--gd:light-dark(#0f8a3a,#5cff8a);--o:#ffb347}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px)}
+h1{font:400 clamp(30px,5vw,48px)/1.05 Bungee,Impact,sans-serif;margin:0;text-wrap:balance}
+h1 span{color:var(--gd)}
+.sub{color:var(--mute);margin:8px 0 18px;max-width:70ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+nav a{font:600 15px Inter,sans-serif;padding:11px 16px;border-radius:12px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--panel)}
+nav a[aria-current=page]{background:var(--gd);color:light-dark(#fff,#04110a);border-color:transparent}
+a:focus-visible,button:focus-visible{outline:3px solid var(--o);outline-offset:2px}
+.view{display:none}.view.on{display:block}
+.stage{position:relative;border-radius:20px;overflow:hidden;background:#07110c;border:1px solid var(--line);height:clamp(320px,52vh,520px);cursor:pointer;touch-action:manipulation}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:14px;top:12px;font:400 15px Bungee,sans-serif;color:#e9f5ec;text-shadow:0 2px 0 #000;pointer-events:none}
+.hud b{color:var(--g);font-weight:400}
+.tip{position:absolute;right:14px;bottom:12px;color:#9db3a5;font-size:13px;pointer-events:none}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ctrl .lbl{width:100%;font-size:13px;color:var(--mute);margin-top:6px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 15px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--gd)}
+button.on{background:var(--o);color:#1a0d00;border-color:transparent}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 10px 12px;text-align:center}
+.card canvas,.card img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:radial-gradient(circle at 50% 60%,light-dark(#dff5e4,#173826),transparent 70%)}
+.card b{display:block;font-size:15px}.card small{color:var(--mute);font-size:13px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+h2{font:400 22px/1.2 Bungee,sans-serif;margin:26px 0 10px}
+@media (prefers-reduced-motion:reduce){.stage{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Shades <span>pet lab</span></h1>
+  <p class="sub"><a href="https://github.com/intrepid404-design" style="color:var(--gd)">&larr; back to 404 on GitHub</a><br>One sprite sheet, four jobs: a site mascot that behaves like a desktop pet, a runner game, an expression set and a sticker pack.</p>
+  <nav id="tabs">
+    <a href="#stage">Mascot stage</a><a href="#runner">Runner game</a><a href="#faces">Expressions</a><a href="#stickers">Stickers</a>
+  </nav>
+
+  <section class="view" id="v-stage">
+    <div class="stage" id="st"><canvas id="sc"></canvas><div class="hud" id="sh">hacks.in.3d <b>&gt;_</b></div><div class="tip">Tap the floor to walk there, tap him for a face</div></div>
+    <div class="ctrl" id="acts"><div class="lbl">Moves</div></div>
+    <div class="ctrl" id="exps"><div class="lbl">Face (shows on standing poses)</div></div>
+    <p class="note">Left alone he looks around after 8 seconds and sits down after 16, the way a desktop pet would idle.</p>
+  </section>
+
+  <section class="view" id="v-runner">
+    <div class="stage" id="rs"><canvas id="rc"></canvas><div class="hud" id="rh"></div><div class="tip">Space, Up or tap to jump. Dodge the bugs, grab the &gt;_ tokens</div></div>
+    <p class="note">Built from the run, jump and shrug rows only. Speed goes up every 10 points.</p>
+  </section>
+
+  <section class="view" id="v-faces">
+    <div class="grid" id="fg"></div>
+    <p class="note">Made by painting brows, mouths and props over the original frames, not by an image generator. The sunglasses hide his eyes, so brows, mouth and props do all the work.</p>
+  </section>
+
+  <section class="view" id="v-stickers">
+    <h2>Animated</h2><div class="grid" id="gg"></div>
+    <h2>Stickers</h2><div class="grid" id="sg"></div>
+  </section>
+</div>
+
+<script>
+{
+const CW=192,CH=208;
+const ROWS={idle:[0,6],run_right:[1,8],run_left:[2,8],wave:[3,4],jump:[4,5],sit:[5,8],shrug:[6,6],scheme:[7,6],think:[8,6],turn:[9,8],look:[10,8]};
+const EXPR=['happy','laughing','angry','surprised','sad','smug','love','nervous','confused','sleepy','hacker'];
+const RATE={happy:'Reads well',laughing:'Reads well',angry:'Strong',surprised:'Good',sad:'Subtle at small sizes',smug:'Good',love:'Strongest',nervous:'Good',confused:'Good',sleepy:'Good',hacker:'Strongest'};
+const sheet=new Image(),atlas=new Image();
+sheet.src='spritesheet.webp';atlas.src='expressions-atlas.webp';
+const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function drawFrame(ctx,row,f,x,y,h,expr){
+  const w=h*CW/CH;
+  if(expr&&row==='idle'&&atlas.complete){ctx.drawImage(atlas,f*CW,EXPR.indexOf(expr)*CH,CW,CH,x-w/2,y-h,w,h);return}
+  const r=ROWS[row];ctx.drawImage(sheet,(f%r[1])*CW,r[0]*CH,CW,CH,x-w/2,y-h,w,h);
+}
+function fit(cv){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();if(cv.width!==Math.round(r.width*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);c.imageSmoothingQuality='high';return[c,r.width,r.height]}
+function street(c,W,H,floor,scroll){
+  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1f15');g.addColorStop(.7,'#06110b');c.fillStyle=g;c.fillRect(0,0,W,H);
+  c.fillStyle='rgba(92,255,138,.06)';
+  for(let i=0;i<9;i++){const bw=60+((i*37)%50),bh=80+((i*53)%120),bx=((i*140-scroll*.3)%(W+200)+W+200)%(W+200)-100;c.fillRect(bx,floor-bh-40,bw,bh+40)}
+  c.fillStyle='#050c08';c.fillRect(0,floor,W,H-floor);
+  c.strokeStyle='rgba(92,255,138,.18)';c.lineWidth=1;
+  for(let x=-(scroll%40);x<W;x+=40){c.beginPath();c.moveTo(x,floor);c.lineTo(x+(x-W/2)*.6,H);c.stroke()}
+  c.shadowColor='#5cff8a';c.shadowBlur=14;c.strokeStyle='#5cff8a';c.lineWidth=2;c.beginPath();c.moveTo(0,floor);c.lineTo(W,floor);c.stroke();c.shadowBlur=0;
+}
+function shadow(c,x,y,w){c.fillStyle='rgba(0,0,0,.45)';c.beginPath();c.ellipse(x,y,w,w*.18,0,0,7);c.fill()}
+
+/* ---------- Mascot stage ---------- */
+const st=document.getElementById('st'),sc=document.getElementById('sc');
+const ANIM={idle:{fps:6,loop:1},run_right:{fps:12,loop:1},run_left:{fps:12,loop:1},wave:{fps:6,seq:[0,1,2,1,2,1,2,3]},jump:{fps:9},sit:{fps:8,hold:1},shrug:{fps:6},scheme:{fps:6,seq:[0,1,2,1,2,4,5,4,5,0]},think:{fps:4,seq:[0,1,2,3,3,3,3,4,5]},turn:{fps:8},look:{fps:6}};
+const P={x:-80,tx:null,anim:'run_right',t:0,expr:null,flash:null,flashUntil:0,idleSince:performance.now(),sitting:false,intro:true};
+function play(a){P.anim=a;P.t=0;P.sitting=a==='sit';if(a!=='sit'){P.idleSince=performance.now();P.looked=false}}
+function frameOf(a,t){const A=ANIM[a],n=ROWS[a][1],seq=A.seq||[...Array(n).keys()];let i=Math.floor(t*A.fps);if(A.loop)return[seq[i%seq.length],false];if(i>=seq.length)return[seq[seq.length-1],true];return[seq[i],false]}
+const acts=document.getElementById('acts');
+[['wave','Wave'],['shrug','Shrug'],['scheme','Scheme'],['think','Think'],['jump','Jump'],['turn','Turn around'],['look','Look around'],['sit','Sit']].forEach(([a,l])=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{P.tx=null;play(a)};acts.appendChild(b)});
+const exps=document.getElementById('exps');
+['none',...EXPR].forEach(e=>{const b=document.createElement('button');b.textContent=e==='none'?'Neutral':e[0].toUpperCase()+e.slice(1);b.dataset.e=e;b.onclick=()=>{P.expr=e==='none'?null:e;P.flash=null;[...exps.querySelectorAll('button')].forEach(x=>x.classList.toggle('on',x===b));if(P.sitting)play('idle')};exps.appendChild(b)});
+exps.querySelector('button').classList.add('on');
+let lastS=performance.now(),sw=0,sh=0,sfloor=0,sscale=1;
+st.addEventListener('click',ev=>{
+  const r=st.getBoundingClientRect(),x=ev.clientX-r.left,y=ev.clientY-r.top,h=sh*.5;
+  if(Math.abs(x-P.x)<h*.32&&y>sfloor-h&&y<sfloor){P.flash=EXPR[Math.floor(Math.random()*EXPR.length)];P.flashUntil=performance.now()+2600;P.tx=null;play(Math.random()<.5?'idle':'wave');return}
+  P.tx=Math.max(40,Math.min(sw-40,x));play(P.tx>P.x?'run_right':'run_left');P.intro=false;
+});
+function stageLoop(now){
+  const dt=Math.min(.05,(now-lastS)/1000);lastS=now;
+  if(!document.getElementById('v-stage').classList.contains('on')){requestAnimationFrame(stageLoop);return}
+  const[c,W,H]=fit(sc);sw=W;sh=H;sfloor=H*.86;const h=H*.5;
+  P.t+=dt;
+  if(P.intro){P.x+=dt*W*.28;if(P.x>=W*.5){P.x=W*.5;P.intro=false;P.flash='happy';P.flashUntil=now+3000;play('wave')}}
+  else if(P.tx!==null){const d=P.tx-P.x,s=W*.3*dt;if(Math.abs(d)<=s){P.x=P.tx;P.tx=null;play('idle')}else P.x+=Math.sign(d)*s}
+  let[f,done]=frameOf(P.anim,P.t);
+  if(done&&!ANIM[P.anim].hold){if(P.anim==='look'){P.anim='idle';P.t=0}else play('idle');[f]=frameOf('idle',0)}
+  if(P.anim==='idle'&&P.tx===null&&!rm){const idle=(now-P.idleSince)/1000;if(idle>16){play('sit')}else if(idle>8&&!P.looked){P.looked=true;P.anim='look';P.t=0}}
+  const expr=now<P.flashUntil?P.flash:P.expr;
+  street(c,W,H,sfloor,P.x);
+  shadow(c,P.x,sfloor-2,h*.2);
+  let y=sfloor+h*.02;if(P.anim==='jump'){y-=Math.sin(Math.min(1,P.t*9/5)*Math.PI)*h*.25}
+  drawFrame(c,P.anim,f,P.x,y,h,expr);
+  if(!rm||P.anim!=='idle')requestAnimationFrame(stageLoop);else setTimeout(()=>requestAnimationFrame(stageLoop),200);
+}
+
+/* ---------- Runner ---------- */
+const rs=document.getElementById('rs'),rc=document.getElementById('rc'),rh=document.getElementById('rh');
+let best=0;try{best=+localStorage.getItem('shadesBest')||0}catch(e){}
+const G={state:'ready',y:0,vy:0,obs:[],tok:[],score:0,speed:0,t:0,dist:0,spawn:1,deadT:0};
+function reset(){Object.assign(G,{state:'run',y:0,vy:0,obs:[],tok:[],score:0,speed:340,t:0,dist:0,spawn:1})}
+function jump(){if(G.state!=='run'){if(G.state==='ready'||performance.now()-G.deadT>600)reset();return}if(G.y===0)G.vy=820}
+addEventListener('keydown',e=>{if(!document.getElementById('v-runner').classList.contains('on'))return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();jump()}});
+rs.addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+function bug(c,x,y,s){c.fillStyle='#ff3b5c';c.beginPath();c.ellipse(x,y-s*.45,s*.55,s*.42,0,0,7);c.fill();c.fillStyle='#1a0408';c.beginPath();c.arc(x+s*.45,y-s*.55,s*.22,0,7);c.fill();c.strokeStyle='#ff3b5c';c.lineWidth=2;for(let i=-1;i<=1;i++){c.beginPath();c.moveTo(x+i*s*.25,y-s*.2);c.lineTo(x+i*s*.35,y);c.stroke()}c.fillStyle='#fff';c.fillRect(x+s*.5,y-s*.62,3,3)}
+function token(c,x,y,s){c.save();c.shadowColor='#5cff8a';c.shadowBlur=12;c.fillStyle='#5cff8a';c.font=`400 ${s}px Bungee, sans-serif`;c.textAlign='center';c.fillText('>_',x,y);c.restore()}
+let lastR=performance.now();
+function runLoop(now){
+  const dt=Math.min(.05,(now-lastR)/1000);lastR=now;
+  if(!document.getElementById('v-runner').classList.contains('on')){requestAnimationFrame(runLoop);return}
+  const[c,W,H]=fit(rc),floor=H*.84,h=H*.36,px=W*.2,k=H/420;
+  if(G.state==='run'){
+    G.t+=dt;G.dist+=G.speed*dt*k;G.speed=340+Math.floor(G.score/10)*45;
+    G.vy-=2100*dt;G.y=Math.max(0,G.y+G.vy*dt);if(G.y===0)G.vy=Math.max(0,G.vy);
+    G.spawn-=dt;if(G.spawn<=0){G.obs.push({x:W+40,s:(30+Math.random()*14)*k});if(Math.random()<.6)G.tok.push({x:W+40+(120+Math.random()*120)*k,y:(80+Math.random()*90)*k,got:false});G.spawn=.9+Math.random()*1.1-Math.min(.4,G.score/100)}
+    for(const o of G.obs)o.x-=G.speed*dt*k;for(const t of G.tok)t.x-=G.speed*dt*k;
+    G.obs=G.obs.filter(o=>o.x>-60);G.tok=G.tok.filter(t=>t.x>-60&&!t.got);
+    const py=G.y*k;
+    for(const o of G.obs){if(!o.passed&&o.x<px-20){o.passed=1;G.score++}if(Math.abs(o.x-px)<o.s*.5+h*.12&&py<o.s*.8){G.state='dead';G.deadT=now;if(G.score>best){best=G.score;try{localStorage.setItem('shadesBest',best)}catch(e){}}}}
+    for(const t of G.tok){if(Math.abs(t.x-px)<h*.2&&Math.abs(floor-py-h*.5-(floor-t.y))<h*.4){t.got=true;G.score+=3}}
+  }
+  street(c,W,H,floor,G.dist);
+  for(const o of G.obs)bug(c,o.x,floor,o.s);
+  for(const t of G.tok)token(c,t.x,floor-t.y,28*k);
+  shadow(c,px,floor-2,h*.2*(1-Math.min(.6,G.y/500)));
+  const py=G.y*k;
+  if(G.state==='run'){if(G.y>0)drawFrame(c,'jump',2,px,floor-py+h*.06,h);else drawFrame(c,'run_right',Math.floor(G.t*14),px,floor+h*.02,h)}
+  else if(G.state==='dead'){const f=Math.min(3,Math.floor((now-G.deadT)/160));drawFrame(c,'shrug',f,px,floor+h*.02,h)}
+  else drawFrame(c,'idle',Math.floor(now/170)%6,px,floor+h*.02,h,'hacker');
+  rh.innerHTML='';const s=document.createElement('span');
+  s.textContent=G.state==='ready'?'Tap or press Space to start':G.state==='dead'?`Bugged out at ${G.score}. Tap to retry. Best ${best}`:`Score ${G.score}  Best ${best}`;rh.appendChild(s);
+  requestAnimationFrame(runLoop);
+}
+
+/* ---------- Faces ---------- */
+const fg=document.getElementById('fg'),fcs=[];
+['neutral',...EXPR].forEach(e=>{const d=document.createElement('div');d.className='card';const cv=document.createElement('canvas');cv.width=cv.height=240;const b=document.createElement('b');b.textContent=e[0].toUpperCase()+e.slice(1);const s=document.createElement('small');s.textContent=RATE[e]||'Original';d.append(cv,b,s);fg.appendChild(d);fcs.push([cv,e==='neutral'?null:e])});
+function facesLoop(now){
+  if(document.getElementById('v-faces').classList.contains('on')){const f=rm?0:Math.floor(now/170)%6;for(const[cv,e]of fcs){const c=cv.getContext('2d');c.clearRect(0,0,240,240);c.imageSmoothingQuality='high';const sx=48,sy=0,sw2=96,sh2=88;if(e)c.drawImage(atlas,f*CW+sx,EXPR.indexOf(e)*CH+sy,sw2,sh2,8,14,224,205);else c.drawImage(sheet,f*CW+sx,sy,sw2,sh2,8,14,224,205)}}
+  requestAnimationFrame(facesLoop);
+}
+
+/* ---------- Stickers ---------- */
+const GIFS=[['wave_happy','Wave, happy'],['shrug_confused','Shrug, confused'],['scheming','Scheming'],['thinking','Thinking'],['run','Run'],['jump','Jump'],['idle_hacker','Hacker mode'],['idle_love','In love'],['sit_down','Sit down'],['look_around','Look around'],['turn_around','Turn around']];
+const STK=['wave_happy','shrug_confused','scheme_plain','think_plain','jump_plain','idle_love','idle_hacker','idle_angry','idle_surprised','idle_sad','wave_nervous','sit_plain'];
+function cards(el,list,dir,ext){list.forEach(it=>{const[f,l]=Array.isArray(it)?it:[it,it.replace('_',' ').replace('plain','')];const d=document.createElement('div');d.className='card';const i=document.createElement('img');i.loading='lazy';i.alt=l;i.src=`${dir}/${f}.${ext}`;const b=document.createElement('b');b.textContent=l;const s=document.createElement('small');s.textContent=`${f}.${ext}`;d.append(i,b,s);el.appendChild(d)})}
+cards(document.getElementById('gg'),GIFS,'../gifs','gif');cards(document.getElementById('sg'),STK,'../stickers','png');
+
+/* ---------- Tabs ---------- */
+const VIEWS=['stage','runner','faces','stickers'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'stage';VIEWS.forEach(n=>document.getElementById('v-'+n).classList.toggle('on',n===v));document.querySelectorAll('#tabs a').forEach(a=>{if(a.hash==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);route();
+let started=false;function go(){if(started||!sheet.complete)return;started=true;requestAnimationFrame(stageLoop);requestAnimationFrame(runLoop);requestAnimationFrame(facesLoop)}
+sheet.onload=go;if(sheet.complete)go();
+}
+</script>
+</body>
+</html>
